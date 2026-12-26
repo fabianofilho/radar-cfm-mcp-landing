@@ -5,8 +5,13 @@ export const GITHUB_URL = "https://github.com/fabianofilho/radar-cfm-mcp";
 export const IAMED_URL = "https://iamed.cc";
 export const LICENSE = "Apache-2.0";
 
-// Conector hospedado oficial (Tailscale Funnel, sem garantia de uptime).
+// Conector hospedado oficial (servidor da IA.med na AWS, sem garantia de uptime).
+// Desde LOGIN_DESDE pede login com a conta do IA.med (plano Residente ou acima,
+// ou trial ativo), pela mesma regra do app (IAM-51).
 export const CONNECTOR_URL = "https://mcp.iamed.cc/cfm/mcp";
+// Lido do journal do serviço: "login ligado" em 26/12/2026.
+export const LOGIN_DESDE = "26/12/2026";
+export const PLANOS_URL = "https://app.iamed.cc/planos";
 
 // Familia de MCPs open source da IA.med. SELF_SLUG marca o atual (some do rodape).
 export const SELF_SLUG = "radar-cfm";
