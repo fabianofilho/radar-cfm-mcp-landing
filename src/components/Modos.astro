@@ -1,6 +1,6 @@
 ---
 import CodeBlock from "./CodeBlock.astro";
-import { CONNECTOR_URL } from "../consts";
+import { CONNECTOR_URL, LOGIN_DESDE, PLANOS_URL } from "../consts";
 
 const claudeCode = `claude mcp add --transport http radar-cfm ${CONNECTOR_URL}`;
 
@@ -11,11 +11,15 @@ const avisos = [
   },
   {
     titulo: "Sem garantia de disponibilidade",
-    texto: "Roda numa máquina pessoal exposta por um túnel (mcp.iamed.cc). Pode ficar fora do ar, mudar de endereço ou ser desligado sem aviso. Se você depende dele, rode o seu.",
+    texto: "Roda num servidor da IA.med na AWS. Pode ficar fora do ar, mudar de endereço ou ser desligado sem aviso. Se você depende dele, rode o seu.",
   },
   {
-    titulo: "Sem autenticação, com limites",
-    texto: "Qualquer pessoa pode chamar. Há teto de 600 requisições por minuto por origem e 1.200 no total, e teto nos parâmetros (limite até 100, dias até 3.650). Acima disso a chamada é recusada.",
+    titulo: "Pede login com a conta do IA.med",
+    texto: `Desde ${LOGIN_DESDE}, ao adicionar o conector o Claude abre a tela de entrada do IA.med. Ele atende quem tem plano Residente ou acima, ou trial ativo, pela mesma regra do app; sem plano, a resposta é 403 com o link dos planos. O servidor só lê o seu plano: não guarda a senha nem o token. Rodar na sua máquina não pede conta.`,
+  },
+  {
+    titulo: "Com limites",
+    texto: "Há teto de 60 requisições por minuto por conta, 600 por origem e 1.200 no total, e teto nos parâmetros (limite até 100, dias até 3.650). Acima disso a chamada é recusada.",
   },
   {
     titulo: "O que você consulta passa por lá",
@@ -46,7 +50,10 @@ HTTP_HOSTS_PUBLICOS=mcp.exemplo.ts.net`;
       <p class="mt-2 text-sm leading-relaxed text-neutral-400">
         Há uma instância pública, mantida pelo autor, para usar sem instalar nada. No
         Claude (web ou desktop): Configurações, Conectores, adicionar conector
-        personalizado, e colar a URL abaixo.
+        personalizado, e colar a URL abaixo. Ao adicionar, o Claude abre o login do IA.med:
+        o conector atende quem tem
+        <a href={PLANOS_URL} class="text-emerald hover:underline">plano Residente ou acima</a>,
+        ou trial ativo.
       </p>
       <div class="mt-4 flex flex-col gap-4">
         <CodeBlock code={CONNECTOR_URL} lang="text" caption="URL do conector" />
