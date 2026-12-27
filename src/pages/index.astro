@@ -3,15 +3,15 @@ import Pagina from "../components/Pagina.astro";
 import Cartao from "../components/Cartao.astro";
 import { CONNECTOR_URL, GITHUB_URL, LICENSE, PLANOS_URL, PROJECT } from "../consts";
 const conteudo = {
-  title: "CFM no Claude: consulte as resoluções sobre IA e telemedicina | IA.med",
-  description: "Pergunte ao Claude o que o CFM diz sobre inteligência artificial, telemedicina e prontuário eletrônico, com a ementa e o link do texto oficial. Um conector da IA.med.",
+  title: "CFM no Claude: consulte as resoluções pelo texto integral | IA.med",
+  description: "Pergunte ao Claude o que o CFM diz sobre prontuário, atestado, telemedicina, IA ou outro tema. A busca lê o texto integral e a resposta traz o link do texto oficial.",
   nome: "Conector CFM",
   h1: "O que o CFM diz, <em>na sua conversa</em> com o Claude.",
-  resumo: "Pergunte em português sobre inteligência artificial, telemedicina ou prontuário eletrônico. A resposta traz a resolução, a ementa e o link do texto oficial, para você conferir.",
+  resumo: "Pergunte em português sobre prontuário, atestado, telemedicina, inteligência artificial ou outro tema. A busca lê o texto integral das mais de 2.400 resoluções do portal. Quando encontra os artigos que tratam da pergunta, mostra no cartão, sempre com o link do texto oficial para você conferir.",
   apoio: `Pede a conta da IA.med, <a class="passo-link" href="${PLANOS_URL}">plano Residente ou acima</a>, ou o período de teste.`,
   github: GITHUB_URL,
   perguntas: { titulo: "Três perguntas <em>para começar.</em>", itens: [
-    { titulo: "O que diz sobre um tema?", texto: "Busca no texto das resoluções e traz primeiro as que mais têm a ver com o que você pediu.", exemplo: "O que o CFM diz sobre telemedicina?" },
+    { titulo: "O que diz sobre um tema?", texto: "Busca no texto das resoluções e traz primeiro as que mais têm a ver com o que você pediu. Se você pedir um detalhe, vêm os artigos que tratam dele.", exemplo: "Por quanto tempo o CFM manda guardar o prontuário em papel?" },
     { titulo: "E esta resolução?", texto: "Pelo número, vai direto nela, mesmo que tenha sido revogada, e indica a que a substituiu quando o texto diz.", exemplo: "Me mostre a resolução 2314/2022 do CFM." },
     { titulo: "Saiu coisa nova?", texto: "Lista o que foi publicado nos últimos dias sobre inteligência artificial, telemedicina, prontuário eletrônico e algoritmos.", exemplo: "Que resoluções do CFM saíram nos últimos 90 dias?" },
   ] },
@@ -59,6 +59,7 @@ uv run cfm-cli sync --publicar --texto-integral --max-pdfs 25` }] },
     tema: str,                   # ou o número: "2314/2022"
     apenas_vigentes: bool = True,
     limite: int = 10,            # 1 a 100
+    detalhe: str | None = None,  # traz os artigos que tratam dele
 )
 
 monitorar_novas_resolucoes(
@@ -66,7 +67,7 @@ monitorar_novas_resolucoes(
     filtrar_tema: bool = True,
     limite: int = 50,            # 1 a 100
 )`, lang: "python" },
-      { p: "Base lida em 12/10/2026: 2.457 resoluções, todas com texto, em 53 MB. <code>sem_data_publicacao</code> conta as que ficaram fora da janela por não terem data." },
+      { p: "Base do conector lida em 27/12/2026: 2.462 resoluções, todas com texto, em 27 MB. <code>sem_data_publicacao</code> conta as que ficaram fora da janela por não terem data." },
       { p: "O ano de revogação do portal foi auditado e não confere. Suspensão só conta quando aparece entre parênteses, para separar o estado da norma do assunto dela. O portal não tem API, e a coleta falha de vez em quando; nesse caso, a base anterior continua servindo." },
     ] },
   ] },
