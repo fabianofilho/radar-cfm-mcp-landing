@@ -1,30 +1,76 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Hero from "../components/Hero.astro";
-import Disclaimer from "../components/Disclaimer.astro";
-import Problema from "../components/Problema.astro";
-import ComoFunciona from "../components/ComoFunciona.astro";
-import Tools from "../components/Tools.astro";
-import Estado from "../components/Estado.astro";
-import Modos from "../components/Modos.astro";
-import ComoRodar from "../components/ComoRodar.astro";
-import Footer from "../components/Footer.astro";
+import Pagina from "../components/Pagina.astro";
+import Cartao from "../components/Cartao.astro";
+import { CONNECTOR_URL, GITHUB_URL, LICENSE, PLANOS_URL, PROJECT } from "../consts";
+const conteudo = {
+  title: "CFM no Claude: consulte as resoluções sobre IA e telemedicina | IA.med",
+  description: "Pergunte ao Claude o que o CFM diz sobre inteligência artificial, telemedicina e prontuário eletrônico, com a ementa e o link do texto oficial. Um conector da IA.med.",
+  nome: "Conector CFM",
+  h1: "O que o CFM diz, <em>na sua conversa</em> com o Claude.",
+  resumo: "Pergunte em português sobre inteligência artificial, telemedicina ou prontuário eletrônico. A resposta traz a resolução, a ementa e o link do texto oficial, para você conferir.",
+  apoio: `Pede a conta da IA.med, <a class="passo-link" href="${PLANOS_URL}">plano Residente ou acima</a>, ou o período de teste.`,
+  github: GITHUB_URL,
+  perguntas: { titulo: "Três perguntas <em>para começar.</em>", itens: [
+    { titulo: "O que diz sobre um tema?", texto: "Busca no texto das resoluções e traz primeiro as que mais têm a ver com o que você pediu.", exemplo: "O que o CFM diz sobre telemedicina?" },
+    { titulo: "E esta resolução?", texto: "Pelo número, vai direto nela, mesmo que tenha sido revogada, e indica a que a substituiu quando o texto diz.", exemplo: "Me mostre a resolução 2314/2022 do CFM." },
+    { titulo: "Saiu coisa nova?", texto: "Lista o que foi publicado nos últimos dias sobre inteligência artificial, telemedicina, prontuário eletrônico e algoritmos.", exemplo: "Que resoluções do CFM saíram nos últimos 90 dias?" },
+  ] },
+  leitura: { titulo: "O que ela diz, <em>e o que não diz.</em>", itens: [
+    { t: "O trecho não é a norma", d: "Ele ajuda a achar a resolução certa. Antes de citar ou decidir, abra o link e leia o texto oficial." },
+    { t: "Vigente é o que foi possível ler", d: "O portal não informa a revogação de forma confiável. O conector usa os sinais do próprio texto e pode não perceber que uma norma caiu." },
+    { t: "Nem toda norma tem data", d: "A data é lida do texto e cobre 97% das publicadas de 2020 em diante. Zero novidades com muitas sem data quer dizer que não se sabe." },
+    { t: "Não é orientação jurídica", d: "Também não é aconselhamento ético-profissional. Para um caso concreto, procure o CRM ou quem possa responder por ele." },
+  ] },
+  conectar: { conta: "", soEste: { titulo: "Quero só o CFM", texto: "Este endereço traz apenas o CFM, com o mesmo login e o mesmo plano. A conta gratuita do Claude aceita um conector personalizado, então nela vale mais o IA.med MCP.", url: CONNECTOR_URL } },
+  faq: [
+    { p: "Preciso pagar?", r: "Pede login com a conta da IA.med, no plano Residente ou acima, ou no período de teste. Pelo IA.med MCP, a conta gratuita já consulta o conteúdo da IA.med, mas não o CFM." },
+    { p: "É do CFM?", r: "Não. É uma cópia do que o portal de normas do conselho publica, atualizada uma vez por dia, de madrugada. A fonte oficial é o portal." },
+    { p: "Posso colocar dados de pacientes?", r: "Não. O que você consulta passa por um servidor da IA.med. O código não registra os temas, mas não inclua nome, documento nem qualquer dado que identifique alguém." },
+    { p: "Fica sempre no ar?", r: "Não há garantia. Pode sair do ar ou mudar de endereço sem aviso. Se você depende dele, rode a sua cópia." },
+    { p: "Existe limite de uso?", r: "Pelo conector só do CFM, 60 requisições por minuto por conta, 600 por origem e 1.200 no total. Cada consulta traz até 100 resoluções." },
+  ],
+  tecnico: { titulo: "Código aberto, <em>na sua máquina.</em>", desc: `<code>${PROJECT}</code>, licença ${LICENSE}. Não usa modelo de linguagem. <a class="passo-link" href="${GITHUB_URL}" target="_blank" rel="noopener">Ver no GitHub</a>`, blocos: [
+    { titulo: "Conectar pelo Claude Code", partes: [{ copiar: `claude mcp add --transport http radar-cfm ${CONNECTOR_URL}`, rotulo: "Copiar comando" }] },
+    { titulo: "Instalar no computador", partes: [
+      { p: "Não pede conta. O servidor roda na sua máquina, contra a sua cópia da base, e só a coleta fala com o portal do CFM." },
+      { code: `# Python 3.12+ e uv
+git clone ${GITHUB_URL}.git
+cd radar-cfm-mcp
+uv sync
+cp .env.example .env
 
-const title = "radar-cfm-mcp: resoluções do CFM sobre IA para agentes";
-const description =
-  "Servidor MCP open source para consultar e monitorar resoluções do CFM sobre inteligência artificial, telemedicina e prontuário eletrônico, com instalação local ou pelo conector hospedado. Um projeto IA.med.";
+uv run cfm-cli sync --max-paginas 3   # teste rápido
+uv run cfm-cli sync                   # varredura completa (~8 min)` },
+      { p: "Para ligar ao Claude Code, com caminhos absolutos:" },
+      { code: `claude mcp add radar-cfm --scope user \\
+  -e DUCKDB_PATH=/caminho/para/radar-cfm-mcp/data/cfm.duckdb \\
+  -- uv --directory /caminho/para/radar-cfm-mcp run radar-cfm-mcp` },
+      { p: "A coleta respeita o portal: há intervalo entre as requisições, um mesmo PDF não é baixado duas vezes e, por padrão, só desce o que tem a ementa casada com um tema." },
+    ] },
+    { titulo: "Hospedar a sua instância", partes: [{ code: `TRANSPORTE=streamable-http HTTP_HOST=127.0.0.1 HTTP_PORTA=8000 uv run radar-cfm-mcp
+
+# atrás de túnel ou proxy, declare o nome público (senão responde 421)
+HTTP_HOSTS_PUBLICOS=mcp.exemplo.ts.net
+
+# baixa todas as resoluções, constrói a base ao lado e troca no fim
+uv run cfm-cli sync --publicar --texto-integral --max-pdfs 25` }] },
+    { titulo: "Ferramentas, base e limites conhecidos", partes: [
+      { code: `consultar_resolucao_cfm(
+    tema: str,                   # ou o número: "2314/2022"
+    apenas_vigentes: bool = True,
+    limite: int = 10,            # 1 a 100
+)
+
+monitorar_novas_resolucoes(
+    dias: int = 30,              # 1 a 3650
+    filtrar_tema: bool = True,
+    limite: int = 50,            # 1 a 100
+)`, lang: "python" },
+      { p: "Base lida em 12/10/2026: 2.457 resoluções, todas com texto, em 53 MB. <code>sem_data_publicacao</code> conta as que ficaram fora da janela por não terem data." },
+      { p: "O ano de revogação do portal foi auditado e não confere. Suspensão só conta quando aparece entre parênteses, para separar o estado da norma do assunto dela. O portal não tem API, e a coleta falha de vez em quando; nesse caso, a base anterior continua servindo." },
+    ] },
+  ] },
+  rodape: "Dados públicos do CFM, copiados pela IA.med. Não é fonte oficial nem aconselhamento jurídico ou ético-profissional: consulte sempre a resolução no portal do CFM. Ferramenta de pesquisa, não é dispositivo médico.",
+} as const;
 ---
-
-<Layout title={title} description={description}>
-  <main>
-    <Hero />
-    <Disclaimer />
-    <Problema />
-    <ComoFunciona />
-    <Tools />
-    <Estado />
-    <Modos />
-    <ComoRodar />
-  </main>
-  <Footer />
-</Layout>
+<Pagina {...conteudo as any}><Cartao slot="exemplo" nome="cfm-consulta" titulo="Cartão do CFM" pergunta="O que o CFM diz sobre IA?" /></Pagina>
